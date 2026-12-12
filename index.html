@@ -568,6 +568,83 @@
           <button type="button" class="btn-secondary" id="clearReplyBtn">مسح المحفوظ</button>
         </div>
       </form>
+      <div id="whatsapp-reply-actions" style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;">
+  <button
+    type="button"
+    class="btn-primary"
+    onclick="sendReplyToWhatsApp()"
+    style="flex: 1; min-width: 160px;"
+  >
+    إرسال الرد على واتساب
+  </button>
+
+  <button
+    type="button"
+    class="btn-secondary"
+    onclick="copyReplyText()"
+  >
+    نسخ الرد
+  </button>
+</div>
+
+<script>
+  // غيّري الرقم التالي إلى رقم الواتساب بتاعك بكود الدولة بدون أصفار في البداية أو علامة + (مثال لمصر: 2010xxxxxxxx)
+  const WHATSAPP_NUMBER = "201093118174";
+
+  function getReplyValue() {
+    const field = document.getElementById("replyText");
+    return field ? field.value.trim() : "";
+  }
+
+  function sendReplyToWhatsApp() {
+    const reply = getReplyValue();
+    if (!reply) {
+      alert("اكتب ردك الأول قبل الإرسال.");
+      return;
+    }
+
+    const message = "ردي على الوعد:\n" + reply;
+    const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function copyReplyText() {
+    const reply = getReplyValue();
+    if (!reply) {
+      alert("اكتب ردك الأول عشان يتنسخ.");
+      return;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(reply).then(() => {
+        alert("تم نسخ الرد.");
+      }).catch(() => {
+        fallbackCopyReply(reply);
+      });
+    } else {
+      fallbackCopyReply(reply);
+    }
+  }
+
+  function fallbackCopyReply(text) {
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    document.body.removeChild(temp);
+    alert("تم نسخ الرد.");
+  }
+
+  const existingReplyForm = document.getElementById("replyForm");
+  if (existingReplyForm) {
+    existingReplyForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      sendReplyToWhatsApp();
+    });
+  }
+</script>
+
 
       <div class="saved-reply-box" id="savedReplyBox">
         <div style="font-weight: 800; color: var(--burgundy); margin-bottom: 4px;">الرد المحفوظ على هذا الجهاز:</div>
